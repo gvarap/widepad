@@ -1,0 +1,95 @@
+#pragma once
+#define IDI_APP 1
+#define IDA_MAIN 2
+#define IDD_DEFAULTS 3
+// icon sheets: IDB_SMALL + n and IDB_LARGE + n, n = index of the scale
+#define IDB_SMALL 100
+#define IDB_LARGE 120
+
+#define ID_NEW 1001
+#define ID_OPEN 1002
+#define ID_SAVE 1003
+#define ID_SAVEAS 1004
+#define ID_PRINT 1005
+#define ID_PAGESETUP 1006
+#define ID_ABOUT 1007
+#define ID_EXIT 1008
+#define ID_FILEMENU 1009
+
+#define ID_UNDO 1020
+#define ID_REDO 1021
+#define ID_CUT 1022
+#define ID_COPY 1023
+#define ID_PASTE 1024
+#define ID_PASTETEXT 1025
+#define ID_SELECTALL 1026
+#define ID_DELETE 1027
+
+#define ID_FACE 1040
+#define ID_SIZE 1041
+#define ID_GROW 1042
+#define ID_SHRINK 1043
+#define ID_BOLD 1044
+#define ID_ITALIC 1045
+#define ID_UNDERLINE 1046
+#define ID_STRIKE 1047
+#define ID_SUB 1048
+#define ID_SUP 1049
+#define ID_COLOR 1050
+#define ID_HILITE 1051
+
+#define ID_OUTDENT 1060
+#define ID_INDENT 1061
+#define ID_BULLETS 1062
+#define ID_SPACING 1063
+#define ID_LEFT 1064
+#define ID_CENTER 1065
+#define ID_RIGHT 1066
+#define ID_JUSTIFY 1067
+
+#define ID_NARROWER 1080
+#define ID_WIDER 1081
+#define ID_WIDTHSLIDER 1082
+#define ID_WIDTHTEXT 1083
+#define ID_WNARROW 1084
+#define ID_WWIDE 1085
+#define ID_WFULL 1086
+
+#define ID_SAVEDEF 1090
+#define ID_EDITDEF 1091
+#define ID_DEFTEXT 1092
+
+#define ID_PICTURE 1100
+#define ID_DATETIME 1101
+#define ID_TABLE 1102
+#define ID_FIND 1110
+#define ID_REPLACE 1111
+#define ID_FINDNEXT 1112
+
+#define ID_ZOOMIN 1120
+#define ID_ZOOMOUT 1121
+#define ID_ZOOM100 1122
+#define ID_SHOWRULER 1123
+#define ID_SHOWSTATUS 1124
+#define ID_MORE 1130
+
+#define ID_TROWABOVE 1140
+#define ID_TROWBELOW 1141
+#define ID_TCOLLEFT 1142
+#define ID_TCOLRIGHT 1143
+#define ID_TWIDER 1144
+#define ID_TNARROWER 1145
+#define ID_TEQUAL 1146
+#define ID_TDELROW 1147
+#define ID_TDELCOL 1148
+#define ID_TDELTABLE 1149
+
+#define ID_RECENT0 1200
+
+// defaults dialog
+#define IDC_FACE 201
+#define IDC_FSIZE 202
+#define IDC_BOLD 203
+#define IDC_ITALIC 204
+#define IDC_SPACING 205
+#define IDC_PREVIEW 206

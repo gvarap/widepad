@@ -1,0 +1,93 @@
+#include <windows.h>
+#include "resource.h"
+
+IDI_APP ICON "../res/app.ico"
+1 RT_MANIFEST "app.manifest"
+
+100 RCDATA "../res/small_100.bin"
+101 RCDATA "../res/small_125.bin"
+102 RCDATA "../res/small_150.bin"
+103 RCDATA "../res/small_175.bin"
+104 RCDATA "../res/small_200.bin"
+105 RCDATA "../res/small_300.bin"
+120 RCDATA "../res/large_100.bin"
+121 RCDATA "../res/large_125.bin"
+122 RCDATA "../res/large_150.bin"
+123 RCDATA "../res/large_175.bin"
+124 RCDATA "../res/large_200.bin"
+125 RCDATA "../res/large_300.bin"
+
+IDA_MAIN ACCELERATORS
+BEGIN
+    "N", ID_NEW, VIRTKEY, CONTROL
+    "O", ID_OPEN, VIRTKEY, CONTROL
+    "S", ID_SAVE, VIRTKEY, CONTROL
+    "S", ID_SAVEAS, VIRTKEY, CONTROL, SHIFT
+    VK_F12, ID_SAVEAS, VIRTKEY
+    "P", ID_PRINT, VIRTKEY, CONTROL
+    "F", ID_FIND, VIRTKEY, CONTROL
+    "H", ID_REPLACE, VIRTKEY, CONTROL
+    VK_F3, ID_FINDNEXT, VIRTKEY
+    "Z", ID_UNDO, VIRTKEY, CONTROL
+    "Y", ID_REDO, VIRTKEY, CONTROL
+    "X", ID_CUT, VIRTKEY, CONTROL
+    "C", ID_COPY, VIRTKEY, CONTROL
+    "V", ID_PASTE, VIRTKEY, CONTROL
+    "V", ID_PASTETEXT, VIRTKEY, CONTROL, SHIFT
+    VK_INSERT, ID_PASTE, VIRTKEY, SHIFT
+    "A", ID_SELECTALL, VIRTKEY, CONTROL
+    "B", ID_BOLD, VIRTKEY, CONTROL
+    "I", ID_ITALIC, VIRTKEY, CONTROL
+    "U", ID_UNDERLINE, VIRTKEY, CONTROL
+    "L", ID_LEFT, VIRTKEY, CONTROL
+    "E", ID_CENTER, VIRTKEY, CONTROL
+    "R", ID_RIGHT, VIRTKEY, CONTROL
+    "J", ID_JUSTIFY, VIRTKEY, CONTROL
+    VK_RIGHT, ID_TWIDER, VIRTKEY, ALT
+    VK_LEFT, ID_TNARROWER, VIRTKEY, ALT
+    VK_OEM_PERIOD, ID_GROW, VIRTKEY, CONTROL, SHIFT
+    VK_OEM_COMMA, ID_SHRINK, VIRTKEY, CONTROL, SHIFT
+END
+
+IDD_DEFAULTS DIALOGEX 0, 0, 262, 176
+STYLE DS_SETFONT | DS_FIXEDSYS | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Defaults for new files"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    LTEXT "Every new file starts with these settings.", -1, 10, 10, 242, 10
+    LTEXT "&Font:", -1, 10, 30, 44, 10
+    COMBOBOX IDC_FACE, 58, 28, 116, 180, CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Si&ze:", -1, 182, 30, 22, 10
+    COMBOBOX IDC_FSIZE, 206, 28, 46, 160, CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    LTEXT "&Line spacing:", -1, 10, 50, 46, 10
+    COMBOBOX IDC_SPACING, 58, 48, 116, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX "&Bold", IDC_BOLD, 182, 48, 32, 12
+    AUTOCHECKBOX "&Italic", IDC_ITALIC, 218, 48, 36, 12
+    CTEXT "The quick brown fox 123", IDC_PREVIEW, 10, 70, 242, 72, SS_CENTERIMAGE | SS_NOPREFIX | WS_BORDER
+    DEFPUSHBUTTON "Save", IDOK, 146, 152, 50, 15
+    PUSHBUTTON "Cancel", IDCANCEL, 202, 152, 50, 15
+END
+
+1 VERSIONINFO
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "WidePad text editor"
+            VALUE "FileVersion", "1.1.0.0"
+            VALUE "InternalName", "WidePad"
+            VALUE "OriginalFilename", "WidePad.exe"
+            VALUE "ProductName", "WidePad"
+            VALUE "ProductVersion", "1.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
