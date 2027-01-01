@@ -62,6 +62,14 @@ To change a table, click inside it, then click **Table** again or right-click an
 
 A table as wide as the writing area follows it when you change the width. In print, or in another program, it takes the width of the page instead.
 
+### Open links
+
+Web and mail addresses turn blue and underlined when you type or paste them, and when you open a file that has them. Click one to open it in your browser or mail app. Ctrl+click works too.
+
+- Rest the mouse on a link and the status bar shows where it goes.
+- To edit a link without opening it, move the cursor into it with the arrow keys.
+- WidePad opens only web and mail addresses. It never opens a link to a file or a program, because a document can come from someone you don't know.
+
 ### Open and save files
 
 WidePad opens and saves two kinds of file:
@@ -108,12 +116,13 @@ If you only used `WidePad.exe` by itself, delete that file. Its settings stay in
 
 WidePad doesn't open or save Word files (`.docx`), and it has no spelling check or print preview.
 
-Version 1.1 was tested with Wine, a Windows stand-in, and not yet on a real Windows PC. These parts couldn't be tested there, so try them on a copy before you rely on them:
+Version 1.2 was tested with Wine, a Windows stand-in, and not yet on a real Windows PC. These parts couldn't be tested there, so try them on a copy before you rely on them:
 
 - printing, including printing tables
 - inserting pictures
 - undo after changing a table
 - dragging a table's column borders with the mouse
+- links whose text differs from their address, and mail addresses written without `mailto:`
 
 If something goes wrong, please [open an issue](https://github.com/gvarap/widepad/issues) and say what you did and which version of Windows you have.
 
@@ -141,6 +150,7 @@ PREFIX_TOOLS= sh build.sh
 | `src/ribbon.cpp` | The toolbar |
 | `src/doc.cpp` | Opening, saving, pictures and printing |
 | `src/table.cpp` | Tables |
+| `src/link.cpp` | Clickable links |
 | `src/settings.cpp` | What WidePad remembers |
 | `src/selftest.cpp` | The automatic checks |
 | `res/` | The program icon and toolbar icons, needed for the build |

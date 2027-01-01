@@ -66,7 +66,8 @@ void DocInit() {
     SendMessage(gEdit, EM_EXLIMITTEXT, 0, 0x7FFFFFFE);      // the built-in limit is only 64 KB
     SendMessage(gEdit, EM_SETUNDOLIMIT, 1000, 0);
     SendMessage(gEdit, EM_SETOLECALLBACK, 0, (LPARAM)static_cast<IRichEditOleCallback*>(&sOle));
-    SendMessage(gEdit, EM_SETEVENTMASK, 0, ENM_CHANGE | ENM_SELCHANGE);
+    SendMessage(gEdit, EM_SETEVENTMASK, 0, EDIT_EVENTS);
+    LinksInit();
 }
 
 // ---------------------------------------------------------------- defaults

@@ -332,13 +332,78 @@ static void Tables() {
     SetWritingWidth(WIDTH_START, true); DocBlank();
 }
 
+extern std::wstring gTestUrl;
+static bool IsLink(const wchar_t* text) {
+    FINDTEXTEXW f = {{0, -1}, text, {0, 0}};
+    if (E(EM_FINDTEXTEXW, FR_DOWN, (LPARAM)&f) < 0) return false;
+    CHARRANGE keep; E(EM_EXGETSEL, 0, (LPARAM)&keep);
+    E(EM_EXSETSEL, 0, (LPARAM)&f.chrgText);
+    CHARFORMAT2W c = {}; c.cbSize = sizeof c;
+    E(EM_GETCHARFORMAT, SCF_SELECTION, (LPARAM)&c);
+    E(EM_EXSETSEL, 0, (LPARAM)&keep);
+    return (c.dwMask & CFM_LINK) && (c.dwEffects & CFE_LINK);
+}
+static std::wstring Click(const wchar_t* text, int dragTo = 0, WPARAM keys = 0) {
+    FINDTEXTEXW f = {{0, -1}, text, {0, 0}};
+    E(EM_FINDTEXTEXW, FR_DOWN, (LPARAM)&f);
+    Sel(0, 0); E(EM_SCROLLCARET);
+    POINTL p = {}; E(EM_POSFROMCHAR, (WPARAM)&p, f.chrgText.cpMin + 2);
+    LPARAM at = MAKELPARAM(p.x + 2, p.y + 5), to = MAKELPARAM(p.x + 2 + dragTo, p.y + 5);
+    gTestUrl.clear();
+    E(WM_MOUSEMOVE, 0, at);
+    E(WM_LBUTTONDOWN, MK_LBUTTON | keys, at);
+    if (dragTo) E(WM_MOUSEMOVE, MK_LBUTTON | keys, to);
+    E(WM_LBUTTONUP, keys, to);
+    MSG m; while (PeekMessageW(&m, gFrame, WM_APP + 1, WM_APP + 1, PM_REMOVE)) DispatchMessageW(&m);
+    return gTestUrl;
+}
+static void Links() {
+    CHECK(SafeUrl(L"https://github.com/a/b?c=d&e=%20f") == L"https://github.com/a/b?c=d&e=%20f");
+    CHECK(SafeUrl(L"HTTP://Example.com") == L"HTTP://Example.com" && SafeUrl(L"www.example.com") == L"http://www.example.com");
+    CHECK(SafeUrl(L"someone@example.com") == L"mailto:someone@example.com" && SafeUrl(L"mailto:a@b.c") == L"mailto:a@b.c");
+    bool none = true;
+    for (auto u : {L"file:///C:/Windows/System32/calc.exe", L"C:\\x.exe", L"\\\\server\\x.exe", L"ms-settings:", L"javascript:alert(1)", L"search-ms:query=x", L"ftp://x.y", L"calc.exe",
+                   L"http://", L"", L"https://a\" /x", L"https://a b", L"x:a@b.c", L"\\\\s@80\\a.b", L"tel:123", L"https://a\x202Egnp.exe"}) none = none && SafeUrl(u).empty();
+    CHECK(none);
+    CHECK(FieldTarget(L"ab\xFDDFHYPERLINK \"https://x.y/z\"", true) == L"https://x.y/z" && FieldTarget(L"HYPERLINK https://x.y ", true) == L"https://x.y");
+    CHECK(FieldTarget(L"HYPERLINK \"https://x.y\" and more", true).empty() && FieldTarget(L"no link", true).empty());
+    DocBlank();
+    for (const wchar_t* p = L"see https://example.com/one now"; *p; p++) E(WM_CHAR, *p, 0);      // typed
+    CHECK(IsLink(L"https://example.com/one") && !IsLink(L"see") && !IsLink(L"now"));
+    CHECK(!gFmt.underline && gFmt.twips == gSet.def.twips);
+    CHECK(Click(L"https://example.com/one") == L"https://example.com/one");
+    CHECK(Click(L"https://example.com/one", 0, MK_CONTROL) == L"https://example.com/one");
+    CHECK(Click(L"see").empty());
+    CHECK(Click(L"https://example.com/one", 90).empty());                                         // dragging selects
+    { CHARRANGE s; E(EM_EXGETSEL, 0, (LPARAM)&s); CHECK(s.cpMax > s.cpMin); }
+    Sel(-1, -1); Cmd(ID_UNDO); CHECK(All().find(L"now") == std::wstring::npos); Cmd(ID_REDO); CHECK(All().find(L"now") != std::wstring::npos);
+    CHECK(DocSaveTo(L"link.rtf", false) && DocLoad(L"link.rtf") && !E(EM_GETMODIFY) && IsLink(L"https://example.com/one") && All().find(L"see https://example.com/one now") == 0);
+    CHECK(DocSaveTo(L"link2.rtf", false) && DocLoad(L"link2.rtf") && DocSaveTo(L"link3.rtf", false) && Raw(L"link2.rtf") == Raw(L"link3.rtf"));
+    Put(L"old.rtf", "{\\rtf1\\ansi{\\fonttbl{\\f0 Liberation Sans;}}\\f0\\fs32 https://github.com/angellr21/whatsapp-coexistence-starter\\par file:///C:/Windows/notepad.exe\\par}");
+    CHECK(DocLoad(L"old.rtf") && IsLink(L"https://github.com/angellr21/whatsapp-coexistence-starter"));       // saved by 1.0
+    CHECK(Click(L"https://github.com") == L"https://github.com/angellr21/whatsapp-coexistence-starter");
+    CHECK(Click(L"file:///C:").empty());
+    Put(L"l.txt", "mail or www.example.com here\r\nhttps://example.org");
+    CHECK(DocLoad(L"l.txt") && IsLink(L"https://example.org") && IsLink(L"www.example.com") && !E(EM_GETMODIFY));
+    CHECK(Click(L"www.example.com") == L"http://www.example.com");
+    Sel(0, 4); CHECK(gFmt.twips == gSet.def.twips && !wcscmp(gFmt.face, gSet.def.face) && !gFmt.underline);
+    CHECK(DocSaveTo(L"l2.txt", true) && Raw(L"l2.txt") == Raw(L"l.txt"));
+    // in a table, also after the table changes
+    DocBlank(); TableInsert(1, 2); Type(L"https://example.com/cell "); Tab(); Type(L"x");
+    CHECK(IsLink(L"https://example.com/cell") && Click(L"https://example.com/cell") == L"https://example.com/cell");
+    Cell(L"x"); Cmd(ID_TROWBELOW); Cmd(ID_TCOLLEFT); CHECK(Cells() == 6 && IsLink(L"https://example.com/cell"));
+    SetWritingWidth(500, false); TablesRefit(false); CHECK(Near(Widest(), TableArea()) && IsLink(L"https://example.com/cell") && Click(L"https://example.com/cell") == L"https://example.com/cell");
+    SetWritingWidth(WIDTH_START, true);
+    DocBlank(); CHECK(gFmt.color == CLR_AUTO && !gFmt.underline); Type(L"plain"); CHECK(!IsLink(L"plain"));
+}
+
 // "--selftest" runs everything, "--selftest 3" only the third group
 int RunSelfTest() {
-    void (*const all[])() = {Width, DefaultsKept, RoundTrip, TextFiles, Big, ReadOnly, Printing, Commands, Picture, Tables};
+    void (*const all[])() = {Width, DefaultsKept, RoundTrip, TextFiles, Big, ReadOnly, Printing, Commands, Picture, Tables, Links};
     const wchar_t* a = wcsstr(GetCommandLineW(), L"--selftest") + 10;
     int only = _wtoi(a);
     sLog = fopen("selftest.log", "w");
-    for (int i = 0; i < 10; i++) if (!only || only == i + 1) all[i]();
+    for (int i = 0; i < 11; i++) if (!only || only == i + 1) all[i]();
     fprintf(sLog, "\n%d ok, %d failed\n", sGood, sBad);
     fclose(sLog);
     return sBad;

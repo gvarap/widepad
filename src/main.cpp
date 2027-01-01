@@ -39,6 +39,7 @@ void ShowError(const std::wstring& text, DWORD err) {
 #endif
     MessageBoxW(gFrame, t.c_str(), APP_NAME, MB_OK | MB_ICONWARNING);
 }
+bool HasMessage() { return !sMessage.empty(); }
 void Message(const wchar_t* text) {
     sMessage = text;
     InvalidateRect(gStatus, nullptr, FALSE);
@@ -753,7 +754,7 @@ static int ReplaceAll(DWORD flags) {
         at = s.cpMax;
         n++;
     }
-    Ed(EM_SETEVENTMASK, 0, ENM_CHANGE | ENM_SELCHANGE);
+    Ed(EM_SETEVENTMASK, 0, EDIT_EVENTS);
     SendMessage(gEdit, WM_SETREDRAW, TRUE, 0);
     InvalidateRect(gEdit, nullptr, TRUE);
     SetCursor(old);
@@ -958,6 +959,7 @@ static LRESULT CALLBACK FrameProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_APP: SetFocus(gEdit); return 0;
+    case WM_APP + 1: LinkOpen(); return 0;
     case WM_TIMER:
         if (wp == 2 && !GetCapture()) { KillTimer(w, 2); TablesRefit(false); }     // not in the middle of a drag
         return 0;
@@ -968,6 +970,7 @@ static LRESULT CALLBACK FrameProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
     case WM_GETMINMAXINFO: ((MINMAXINFO*)lp)->ptMinTrackSize = {S(480), S(320)}; return 0;
     case WM_NOTIFY:
         if (((NMHDR*)lp)->hwndFrom == gEdit && ((NMHDR*)lp)->code == EN_SELCHANGE) FmtRead();
+        if (((NMHDR*)lp)->hwndFrom == gEdit && ((NMHDR*)lp)->code == EN_LINK) LinkNotify((const ENLINK*)lp);
         return 0;
     case WM_COMMAND:
         if ((HWND)lp == gEdit && lp) { if (HIWORD(wp) == EN_CHANGE) FmtRead(); return 0; }

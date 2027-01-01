@@ -19,7 +19,7 @@
 #include "resource.h"
 
 #define APP_NAME L"WidePad"
-#define APP_VERSION L"1.1"
+#define APP_VERSION L"1.2"
 #define APP_REGKEY L"Software\\WidePad"
 
 // ---------------------------------------------------------------- globals
@@ -99,6 +99,15 @@ std::string FitTables(const std::string& rtf, int from, int to, int limit);
 std::string TablesFromFile(const std::string& rtf);
 std::string TablesToFile(const std::string& rtf);
 std::string TablesToPaper(const std::string& rtf, int paper);
+
+// ---------------------------------------------------------------- links
+const LPARAM EDIT_EVENTS = ENM_CHANGE | ENM_SELCHANGE | ENM_LINK;
+void LinksInit();
+void LinkNotify(const ENLINK*);
+void LinkOpen();
+std::wstring SafeUrl(std::wstring text);        // "" when it isn't a web or mail address
+std::wstring FieldTarget(const std::wstring& s, bool whole);
+bool HasMessage();                              // is the status bar showing something?
 
 // ---------------------------------------------------------------- editing
 struct FmtState {

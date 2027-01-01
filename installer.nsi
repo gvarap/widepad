@@ -6,11 +6,11 @@ OutFile "WidePad-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\WidePad"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-BrandingText "WidePad 1.1"
-VIProductVersion "1.1.0.0"
+BrandingText "WidePad 1.2"
+VIProductVersion "1.2.0.0"
 VIAddVersionKey "ProductName" "WidePad"
 VIAddVersionKey "FileDescription" "WidePad installer"
-VIAddVersionKey "FileVersion" "1.1.0.0"
+VIAddVersionKey "FileVersion" "1.2.0.0"
 VIAddVersionKey "LegalCopyright" ""
 !define MUI_ICON "res/app.ico"
 !define MUI_UNICON "res/app.ico"
@@ -49,7 +49,7 @@ Section "WidePad" MAIN
   WriteRegStr HKCU "Software\WidePad\Capabilities\FileAssociations" ".txt" "WidePad.Document"
   WriteRegStr HKCU "Software\RegisteredApplications" "WidePad" "Software\WidePad\Capabilities"
   WriteRegStr HKCU "${UN}" "DisplayName" "WidePad"
-  WriteRegStr HKCU "${UN}" "DisplayVersion" "1.1"
+  WriteRegStr HKCU "${UN}" "DisplayVersion" "1.2"
   WriteRegStr HKCU "${UN}" "DisplayIcon" "$INSTDIR\WidePad.exe"
   WriteRegStr HKCU "${UN}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${UN}" "NoModify" 1

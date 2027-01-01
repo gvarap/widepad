@@ -370,9 +370,23 @@ static bool DropExtraLine(std::wstring& now, const std::wstring& tail) {
 }
 static bool EndsWith(const std::wstring& s, const std::wstring& t) { return s.size() >= t.size() && !s.compare(s.size() - t.size(), t.size(), t); }
 
+// The text without hidden link addresses. A link can gain or lose its hidden copy of the address on the way
+// through RTF, which is no change to the document.
+static std::wstring Visible(const std::wstring& t) {
+    if (t.find(L"HYPERLINK \"") == std::wstring::npos) return t;
+    std::wstring o;
+    for (size_t i = 0; i < t.size();) {
+        size_t p = t.find(L"HYPERLINK \"", i), e = p == std::wstring::npos ? p : t.find(L'"', p + 11);
+        if (e == std::wstring::npos) { o.append(t, i, std::wstring::npos); break; }
+        size_t from = p > i && t[p - 1] == 0xFDDF ? p - 1 : p;
+        o.append(t, i, from - i);
+        i = e + 1;
+    }
+    return o;
+}
 // Takes back a change that didn't come out right.
 static void UndoTo(const std::wstring& text) {
-    for (int i = 0; i < 3 && RawText() != text; i++) Ed(EM_UNDO);
+    for (int i = 0; i < 3 && Visible(RawText()) != Visible(text); i++) Ed(EM_UNDO);
 }
 
 // Makes tables follow the writing area after its width, or the zoom, has changed.
@@ -394,8 +408,9 @@ void TablesRefit(bool always) {
             if (fit == rtf) continue;
             DocStreamIn(gEdit, SF_RTF | SFF_SELECTION, fit);
             std::wstring now = RawText();
-            if (now.size() == text.size() + 1) DropExtraLine(now, text.substr(all[i].End()));
-            if (now != text) { UndoTo(text); break; }
+            if (Visible(now).size() == Visible(text).size() + 1) DropExtraLine(now, text.substr(all[i].End()));
+            if (Visible(now) != Visible(text)) { UndoTo(text); break; }
+            text = now;
         }
     }
     Ed(EM_SETMODIFY, dirty);                // only the view changed
@@ -579,7 +594,6 @@ void TableCommand(int op) {
             tried = true;
             DocStreamIn(gEdit, SF_RTF | SFF_SELECTION, BuildTable(p));
             std::wstring now = RawText();
-            if (!move && now.size() == text.size() + 1) DropExtraLine(now, tail);
             auto after = ScanTables(now);
             size_t r2, c2;
             const TableSpan* n = TableAt(after, start, &r2, &c2);
@@ -629,6 +643,7 @@ int TableUnitChecks(std::string& log) {
     size_t r, c;
     check(a.size() == 2 && a[0].Start() == 3 && TableAt(a, 8, &r, &c) && r == 0 && c == 1 && !TableAt(a, 1, &r, &c) && !TableAt(a, a[0].End(), &r, &c), "scan: caret position to row and column");
     check(ScanTables(L"plain \7 text\r\xFFF9 x\r").empty(), "scan: stray marks are not a table");
+    check(Visible(L"a \xFDDFHYPERLINK \"http://x.y/z\"name b") == L"a name b" && Visible(L"HYPERLINK \"open") == L"HYPERLINK \"open" && Visible(L"plain") == L"plain", "links: hidden addresses don't count as text");
     std::string edge = "\\clvertalc\\clbrdrl\\brdrw10\\brdrs\\clbrdrt\\brdrw10\\brdrs\\clbrdrr\\brdrw10\\brdrs\\clbrdrb\\brdrw10\\brdrs ";
     std::string win = "{\\rtf1\\ansi\\ansicpg1252\\deff0\\nouicompat\\deflang1033{\\fonttbl{\\f0\\fnil\\fcharset0 Segoe UI;}{\\f1\\fnil Segoe UI;}}\r\n{\\*\\generator Riched20 10.0.22621}\\viewkind4\\uc1 \r\n"
         "\\trowd\\trgaph100\\trleft15\\trpaddl100\\trpaddr100\\trpaddfl3\\trpaddfr3\r\n" + edge + "\\cellx3000" + edge + "\\cellx6000 \r\n\\pard\\intbl\\widctlpar\\sl240\\slmult1\\b\\f0\\fs28 Name\\cell\\b0 caf\\'e9 {\\pict\\pngblip 0a\\cell0b}\\u8377?\\cell\\row"
